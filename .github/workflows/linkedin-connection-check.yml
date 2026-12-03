@@ -1,0 +1,30 @@
+name: LinkedIn connection check (no posting)
+on:
+  push:
+    branches: [dot-linkedin-connection-check]
+    paths: ['.github/workflows/linkedin-connection-check.yml']
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check secret and optionally verify with LinkedIn
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -z "${LINKEDIN_ACCESS_TOKEN:-}" ]]; then
+            echo "::error::LINKEDIN_ACCESS_TOKEN is not available to this job."
+            exit 1
+          fi
+          echo "GitHub supplied the LinkedIn secret."
+          if ! status="$(curl -q -s --proto '=https' --connect-timeout 10 --max-time 20 --output /dev/null --write-out '%{http_code}' --header "Authorization: Bearer ${LINKEDIN_ACCESS_TOKEN}" 'https://api.linkedin.com/v2/userinfo')"; then
+            echo "::warning::Could not connect to LinkedIn to check authentication."
+            exit 1
+          fi
+          case "$status" in
+            200) echo "LinkedIn accepted the token for the read-only profile endpoint. Posting permission was not tested." ;;
+            401|403) echo "::warning::Profile check inconclusive: LinkedIn returned HTTP $status. This endpoint requires OpenID permissions; check posting scope in LinkedIn Token Inspector."; exit 1 ;;
+            *) echo "::warning::Unexpected LinkedIn response: HTTP $status."; exit 1 ;;
+          esac
