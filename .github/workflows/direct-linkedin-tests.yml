@@ -4,12 +4,18 @@ on:
     branches: [dot/direct-linkedin-publisher, main]
     paths:
       - 'app/direct_linkedin.py'
+      - 'app/private_handoff.py'
       - 'tests/test_direct_linkedin.py'
+      - 'tests/test_private_handoff.py'
+      - '.github/workflows/daily.yml'
       - '.github/workflows/direct-linkedin-tests.yml'
   pull_request:
     paths:
       - 'app/direct_linkedin.py'
+      - 'app/private_handoff.py'
       - 'tests/test_direct_linkedin.py'
+      - 'tests/test_private_handoff.py'
+      - '.github/workflows/daily.yml'
       - '.github/workflows/direct-linkedin-tests.yml'
 permissions:
   contents: read

@@ -1,8 +1,14 @@
 # Direct LinkedIn publisher (not enabled)
 
-The separate publisher in `app/direct_linkedin.py` consumes the exact caption and PNG authorized by a trusted approval service. It does not generate content, use Buffer, or commit media. The existing Daily LinkedIn Poster GitHub workflow is legacy; leave its `ENABLE_PUBLISH` setting off.
+The separate publisher in `app/direct_linkedin.py` consumes the exact caption and PNG authorized by a trusted approval service. It does not generate content, use Buffer, or commit media. The old Daily LinkedIn Poster workflow is retired. It has no schedule and its manual button only reports that it is retired. No GitHub workflow in this change calls LinkedIn.
 
 This change does not connect the Dot approval button to a live publisher. The no-secret CI tests use synthetic content and mock LinkedIn; they cannot publish. An actual profile check and a private bridge are required before enabling live runs. Do not upload private drafts, approval bundles, credentials or receipts to this public repository, run artifacts, or public URLs. An ephemeral runner's filesystem is not a suitable production receipt ledger.
+
+## Private handoff preflight (read-only)
+
+`python -m app.private_handoff <opaque-drive-file-id> <YYYY-MM-DD-0800-or-1900>` is a no-post preflight. It reads an uncompressed ZIP in a specifically authorized private My Drive folder. Include only `approval.json` (an object with `bundle` and `signature`) and the exact `poster.png`. It checks Drive access and file metadata before and after download, rejects unexpected readers, and verifies the approval signature, destination, slot and exact PNG. It has no way to call LinkedIn, even if live flags are present.
+
+For a real preflight, supply a short-lived Drive read credential to the runner as `DOT_DRIVE_READ_TOKEN`, the authorized folder as `DOT_DRIVE_FOLDER_ID`, and a comma-separated `DOT_DRIVE_ALLOWED_READERS` with only the owner and dedicated reader. Also supply the existing approval signing key and intended test profile. The account must be able to verify the private folder and see the file permission records; absent permissions fail closed. Do not reuse a general-purpose connector credential, paste secrets in chat, or put signed content or file IDs in public logs. The tested package size is about 1.6 MB. The public GitHub CI uses mocks and has no Drive or LinkedIn credentials.
 
 ## Contract for a future private runner
 
