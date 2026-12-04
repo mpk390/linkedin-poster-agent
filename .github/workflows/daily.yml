@@ -1,32 +1,10 @@
-name: Daily LinkedIn Poster
+name: Legacy poster workflow (retired)
 on:
-  schedule:
-    - cron: '15 16 * * *'
-      timezone: Asia/Kolkata
   workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: linkedin-poster
-  cancel-in-progress: false
+permissions: {}
 jobs:
-  generate:
+  retired:
     runs-on: ubuntu-latest
+    timeout-minutes: 1
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: true
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - name: Generate poster and (if enabled) queue Buffer post
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
-          ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          POSTER_BRAND: ${{ vars.POSTER_BRAND }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python app/main.py
+      - run: echo "Retired. This job does not generate, upload, or publish. See DIRECT_LINKEDIN.md."

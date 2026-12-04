@@ -1,0 +1,30 @@
+name: Direct LinkedIn publisher tests (no posting)
+on:
+  push:
+    branches: [dot/direct-linkedin-publisher, main]
+    paths:
+      - 'app/direct_linkedin.py'
+      - 'app/private_handoff.py'
+      - 'tests/test_direct_linkedin.py'
+      - 'tests/test_private_handoff.py'
+      - '.github/workflows/daily.yml'
+      - '.github/workflows/direct-linkedin-tests.yml'
+  pull_request:
+    paths:
+      - 'app/direct_linkedin.py'
+      - 'app/private_handoff.py'
+      - 'tests/test_direct_linkedin.py'
+      - 'tests/test_private_handoff.py'
+      - '.github/workflows/daily.yml'
+      - '.github/workflows/direct-linkedin-tests.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
