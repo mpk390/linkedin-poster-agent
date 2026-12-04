@@ -89,8 +89,14 @@ def validate_package(data, key, profile, expected_slot, *, now=None):
         raise publisher.Blocked("Invalid private approval package.") from None
     if slot != expected_slot:
         raise publisher.Blocked("Package slot does not match the requested run.")
-    # Check real window even in dry-run. Unlike production, this command never posts.
-    publisher.current_slot(when, now or dt.datetime.now(dt.timezone.utc))
+    # Preparation may start as soon as the exact draft is approved. This
+    # command never posts; the direct publisher still applies its live gate.
+    checked_at = now if now is not None else dt.datetime.now(dt.timezone.utc)
+    approved_at = dt.datetime.fromisoformat(approval["bundle"]["approved_at"])
+    if checked_at.utcoffset() is None or checked_at < approved_at:
+        raise publisher.Blocked("Approval time has not arrived.")
+    if checked_at >= when + dt.timedelta(minutes=1):
+        raise publisher.Blocked("The posting minute has already passed.")
     return {"status": "private_handoff_dry_run", "slot": slot}
 
 

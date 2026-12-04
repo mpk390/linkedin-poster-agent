@@ -146,6 +146,16 @@ def publish(bundle, signature, poster, key, profile, ledger, *, client=None, liv
         raise Blocked("Live LinkedIn client unavailable.")
     ledger.mkdir(mode=0o700, parents=True, exist_ok=True)
     lock = ledger / (slot + ".started")
+    receipt = ledger / (slot + ".json")
+    if lock.exists() or receipt.exists():
+        raise Blocked("Slot already attempted; reconcile before retrying.")
+    client.identify(profile)
+    current_slot(when, clock())
+    author = "urn:li:person:" + profile
+    image_urn = client.upload(author, poster)
+    current_slot(when, clock())
+    # Persist the marker before crossing the public submission boundary.
+    # A remote error after this point is ambiguous; do not clear the marker.
     try:
         fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     except FileExistsError:
@@ -154,14 +164,9 @@ def publish(bundle, signature, poster, key, profile, ledger, *, client=None, liv
         f.write(digest(signature.encode()) + "\n")
         f.flush()
         os.fsync(f.fileno())
-    client.identify(profile)
-    current_slot(when, clock())
-    author = "urn:li:person:" + profile
-    image_urn = client.upload(author, poster)
     current_slot(when, clock())
     url = client.post(author, bundle["caption"], image_urn)
     outcome = {"status": "published", "slot": slot, "url": url}
-    receipt = ledger / (slot + ".json")
     with os.fdopen(os.open(receipt, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as f:
         json.dump(outcome, f)
         f.flush()

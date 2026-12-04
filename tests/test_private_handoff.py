@@ -124,6 +124,15 @@ class PrivateHandoffTests(unittest.TestCase):
             with self.assertRaisesRegex(p.Blocked, "contents"):
                 self.check(package)
 
+    def test_exact_approval_can_preflight_before_posting_minute(self):
+        early = dt.datetime.fromisoformat("2026-12-04T18:52:00+05:30")
+        self.assertEqual(self.check(now=early)["status"], "private_handoff_dry_run")
+
+    def test_future_approval_is_not_accepted(self):
+        before_approval = dt.datetime.fromisoformat("2026-12-04T18:51:59+05:30")
+        with self.assertRaisesRegex(p.Blocked, "Approval time"):
+            self.check(now=before_approval)
+
     def test_wrong_slot_or_late_package_is_rejected(self):
         with self.assertRaisesRegex(p.Blocked, "requested run"):
             self.check(slot="2026-12-04-0800")

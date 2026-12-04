@@ -89,6 +89,26 @@ class PublisherTests(unittest.TestCase):
             self.call()
         self.client.upload.assert_not_called()
         self.client.post.assert_not_called()
+        self.assertFalse((self.ledger / "2026-12-04-0800.started").exists())
+
+    def test_pre_submission_upload_failure_may_be_reconciled_within_slot(self):
+        self.client.upload.side_effect = p.Blocked("Pre-submission upload failed.")
+        with self.assertRaisesRegex(p.Blocked, "upload failed"):
+            self.call()
+        self.client.post.assert_not_called()
+        self.assertFalse((self.ledger / "2026-12-04-0800.started").exists())
+        self.client.upload.side_effect = None
+        self.assertEqual(self.call()["status"], "published")
+        self.client.post.assert_called_once()
+
+    def test_slot_expiring_during_upload_does_not_submit_or_mark(self):
+        when = self.when
+        times = iter([when, when, when + dt.timedelta(minutes=1)])
+        with self.assertRaisesRegex(p.Blocked, "posting minute"):
+            p.publish(self.bundle, p.sign(self.bundle, KEY), POSTER, KEY, PROFILE, self.ledger,
+                      client=self.client, live=True, clock=lambda: next(times))
+        self.client.post.assert_not_called()
+        self.assertFalse((self.ledger / "2026-12-04-0800.started").exists())
 
     def test_ambiguous_post_is_not_retried(self):
         self.client.post.side_effect = p.Blocked("No verifiable result")
@@ -97,6 +117,7 @@ class PublisherTests(unittest.TestCase):
         with self.assertRaisesRegex(p.Blocked, "already attempted"):
             self.call()
         self.client.post.assert_called_once()
+        self.assertTrue((self.ledger / "2026-12-04-0800.started").is_file())
         self.assertFalse((self.ledger / "2026-12-04-0800.json").exists())
 
     def test_two_slots_per_ist_date_and_duplicate_block(self):
