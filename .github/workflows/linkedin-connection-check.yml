@@ -28,3 +28,5 @@ jobs:
             401|403) echo "::warning::Profile check inconclusive: LinkedIn returned HTTP $status. This endpoint requires OpenID permissions; check posting scope in LinkedIn Token Inspector."; exit 1 ;;
             *) echo "::warning::Unexpected LinkedIn response: HTTP $status."; exit 1 ;;
           esac
+
+# Fresh standalone read-only check after app permission update.
