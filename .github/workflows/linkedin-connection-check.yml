@@ -29,4 +29,4 @@ jobs:
             *) echo "::warning::Unexpected LinkedIn response: HTTP $status."; exit 1 ;;
           esac
 
-# Fresh standalone read-only check after app permission update.
+# Fresh read-only check after the repository secret was corrected.
