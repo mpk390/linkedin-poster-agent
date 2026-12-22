@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b10" />
+  <title>TabCast — Stream a Chrome tab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail">
+      <a class="brand" href="#" aria-label="TabCast home"><span class="brand-mark">T</span><span>tabcast</span></a>
+      <div class="rail-label">WORKSPACE</div>
+      <button class="nav-item active"><span class="nav-icon">◉</span> Live studio</button>
+      <button class="nav-item" id="guideNav"><span class="nav-icon">▤</span> Setup guide</button>
+      <div class="rail-spacer"></div>
+      <div class="rail-note"><span class="secure-dot"></span><span>Private by design<br /><small>Stream key stays in Restream</small></span></div>
+      <div class="user-chip"><div class="avatar">M</div><div><b>M.P.K</b><small>Creator workspace</small></div><span class="dots">···</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div class="breadcrumb">Studio <span>/</span> <b>Live stream</b></div><div class="top-actions"><span class="secure-label"><i></i> Secure session</span><button class="help-btn" id="guideTop">? <span>How it works</span></button></div></header>
+      <div class="content-wrap">
+        <section class="page-heading"><div><div class="eyebrow">BROWSER BROADCAST</div><h1>Go live from a tab.</h1><p>Share a Chrome tab with audio and send it to your Restream event.</p></div><div class="live-status" id="statusPill"><span class="status-dot"></span><span id="statusText">Not streaming</span></div></section>
+
+        <div class="studio-grid">
+          <section class="preview-card card">
+            <div class="card-head"><div><div class="section-kicker">LIVE PREVIEW</div><h2>Your broadcast</h2></div><div class="preview-badges"><span class="badge neutral" id="sourceBadge">No tab selected</span><span class="badge live-badge" id="liveBadge"><i></i> LIVE</span></div></div>
+            <div class="preview-stage" id="previewStage"><video id="preview" autoplay muted playsinline></video><div class="empty-preview" id="emptyPreview"><div class="screen-icon"><span></span><span></span><span></span></div><b>Your preview appears here</b><small>Choose a Chrome tab to check your picture and audio.</small><button class="choose-btn" id="chooseBtn"><span>▣</span> Choose a tab</button></div><div class="preview-overlay"><span class="rec-dot"></span><span id="previewLabel">PREVIEW</span><span class="preview-time" id="timer">00:00:00</span></div></div>
+            <div class="preview-footer"><div class="source-summary"><div class="source-icon">▣</div><div><b id="sourceTitle">No source selected</b><small id="sourceSub">Your selected tab will appear here</small></div></div><button class="secondary-btn" id="changeSource">Choose tab</button></div>
+          </section>
+
+          <section class="settings-card card">
+            <div class="card-head"><div><div class="section-kicker">STREAM SETUP</div><h2>Destination</h2></div><div class="restream-mark"><span class="restream-orbit">◉</span> Restream</div></div>
+            <label class="field-label" for="whipUrl">Restream WHIP URL <span class="required">*</span></label>
+            <div class="input-wrap"><span class="input-icon">↗</span><input id="whipUrl" type="url" placeholder="https://live.restream.io/whip/…" autocomplete="off" spellcheck="false" /><button class="clear-input" id="clearUrl" aria-label="Clear URL">×</button></div>
+            <div class="helper"><span class="info-icon">i</span><span>Copy the <b>WHIP URL</b> from the WHIP tab in your Restream event. It is not your stream key.</span></div>
+            <div class="divider"></div>
+            <div class="capture-heading"><div><label class="field-label">Capture options</label><small>Pick what to include in your stream.</small></div><span class="capture-icon">⚙</span></div>
+            <label class="toggle-row"><span class="toggle-copy"><b>Share tab audio</b><small>Include sound from the selected Chrome tab.</small></span><span class="switch"><input id="audioToggle" type="checkbox" checked /><span class="slider"></span></span></label>
+            <div class="resolution-row"><div><b>Stream quality</b><small>Uses the selected tab’s captured resolution.</small></div><span class="resolution-pill">AUTO <span>⌄</span></span></div>
+            <div class="security-callout"><span class="shield">♢</span><span><b>Stream key never enters this app</b><small>Browser connects to Restream over its WHIP endpoint.</small></span></div>
+            <button class="run-btn" id="runBtn"><span class="run-icon">▶</span><span id="runLabel">Run stream</span><span class="run-arrow">→</span></button>
+            <button class="stop-btn hidden" id="stopBtn">■ &nbsp;Stop stream</button>
+            <div class="terms-note">By going live, you confirm you have the rights to broadcast this content.</div>
+          </section>
+        </div>
+
+        <section class="bottom-row"><div class="quick-tip"><div class="tip-icon">✦</div><div><b>Quick tip</b><p>For a clean capture, choose a tab and keep it open while streaming. Enable tab audio in Chrome’s share picker.</p></div></div><button class="guide-link" id="guideBottom">View setup guide <span>↗</span></button></section>
+        <footer><span>TabCast <span class="footer-muted">· Browser streaming</span></span><span><span class="footer-dot"></span> Your media goes directly to Restream</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="guideDialog"><div class="dialog-head"><div><div class="section-kicker">QUICK START</div><h2>How to go live</h2></div><button id="closeGuide" class="close-btn">×</button></div><ol class="guide-steps"><li><b>Copy your WHIP URL</b><span>In your Restream event, select <b>WHIP</b> and copy its Stream URL. Keep it private.</span></li><li><b>Paste it into TabCast</b><span>Use the Restream WHIP URL field. Your stream key is not needed.</span></li><li><b>Choose a Chrome tab</b><span>Click Choose a tab, pick the tab to share, and enable Share tab audio in Chrome if you want sound.</span></li><li><b>Click Run stream</b><span>TabCast sends the captured media directly to Restream. Restream forwards it to your enabled channels.</span></li></ol><div class="dialog-warning">WHIP input is in beta at Restream. Keep the source tab open while streaming. Tab capture requires HTTPS or localhost.</div></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
